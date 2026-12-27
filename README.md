@@ -1,16 +1,37 @@
-# CSE-225 — Programming Languages Paradigms — Lab 1
+# Two ways to parse arithmetic
 
-Building a small Domain Specific Language (DSL) across three paradigms.
+The C version uses Flex and Bison to evaluate an expression as it parses. The Java version builds a syntax tree, converts it to prefix notation and evaluates the prefix tokens recursively. Both use integer arithmetic.
 
-## Phase 1 — Flex / Bison
-A working calculator language that tokenizes and parses arithmetic expressions,
-supporting operator precedence, associativity, parentheses, and error handling.
+## Flex and Bison
 
-## Phase 2 — Java AST
-The same calculator reimplemented in Java using an Abstract Syntax Tree.
-Expressions are parsed with recursive descent and represented as objects
-that can evaluate themselves and print as an ASCII tree.
+```sh
+cd Phase1
+bison -d parser.y
+flex lexer.l
+gcc parser.tab.c lex.yy.c -o demo
+echo '2 + 3 * 4' | ./demo
+```
 
-## Phase 3 — Functional Transformation
-The AST is transformed into Lisp-style prefix notation and evaluated
-recursively with no global mutable state.
+The result is 14. Try `(2 + 3) * 4` to override precedence.
+
+## Java
+
+From the project root with JDK 21 and Maven, run the same example.
+
+```sh
+cd phase2
+mvn compile
+echo '2 + 3 * 4' | java -cp target/classes org.example.Main
+```
+
+```text
++
+|-- 2
+\-- *
+    |-- 3
+    \-- 4
+Prefix Notation: (+ 2 (* 3 4))
+Result: 14
+```
+
+The Java tokenizer splits on whitespace. Separate the numbers and operators with spaces. Only the Flex/Bison version accepts parentheses.
